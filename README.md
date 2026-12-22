@@ -29,7 +29,14 @@ python sim.py
 python render2.py
 ```
 
-Rendering needs FFmpeg installed.
+Rendering needs FFmpeg and the Cairo system library, which `pip install cairocffi` does not include:
+
+```
+brew install cairo ffmpeg             # macOS
+sudo apt install libcairo2 ffmpeg     # Debian/Ubuntu
+```
+
+To use real streets from OpenStreetMap instead of the simulated grid, run `pip install osmnx` and set `USE_REAL_STREETS = True` in `sim.py`. Each stop needs its own intersection, so on a small map the number of stops is reduced to fit.
 
 ## Stack
 

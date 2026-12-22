@@ -1,17 +1,17 @@
 """
 Last-mile delivery simulation: dispatcher zones vs. optimized routing.
 
-Builds a city street network, drops 200 delivery stops, then plans routes for
+Builds a city street network, drops 560 delivery stops, then plans routes for
 4 vans two ways:
   1. Baseline  - how many dispatchers do it: split the map into fixed zones,
                  one van per zone, driver goes to the nearest stop next.
   2. Optimized - Google OR-Tools vehicle routing solver on real street
                  distances, with vans balanced so no driver gets slammed.
 
-Outputs routes.json, which render.py turns into the video.
+Outputs routes.json, which render2.py turns into the video.
 
 USE_REAL_STREETS = True pulls a real neighborhood from OpenStreetMap with
-OSMnx (needs internet).
+OSMnx (needs internet and `pip install osmnx`).
 """
 import json, math, random
 import numpy as np
@@ -130,6 +130,9 @@ wts = np.full(len(nodes), 0.15)
 for cx, cy, s in centers:
     wts += np.exp(-((xs - cx) ** 2 + (ys - cy) ** 2) / (2 * s * s))
 wts /= wts.sum()
+if N_STOPS > len(nodes):  # each stop needs its own intersection
+    print(f"only {len(nodes)} intersections on this map: using {len(nodes)} stops instead of {N_STOPS}")
+    N_STOPS = len(nodes)
 stop_idx = nrng.choice(len(nodes), size=N_STOPS, replace=False, p=wts)
 stops = [nodes[i] for i in stop_idx]
 
